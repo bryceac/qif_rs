@@ -1,4 +1,4 @@
-use chrono::prelude::*;
+use jiff::civil::Date;
 
 use crate::{TransactionStatus, Split, DateFormat, TransactionBuildingError, SplitBuilder};
 
@@ -8,7 +8,7 @@ use unicode_segmentation::UnicodeSegmentation;
 /// structure that represents a regular transaction in a QIF file.
 #[derive(Clone, Debug)]
 pub struct Transaction {
-    pub date: DateTime<Local>,
+    pub date: Date,
     pub check_number: Option<u32>,
     pub vendor: String,
     pub address: String,
@@ -27,7 +27,7 @@ impl Transaction {
      * However, this function is mainly used as a convenice initializer, 
      * though it can be used directly.
     */
-    pub fn from(date: DateTime<Local>, check_number: Option<u32>, vendor: String, address: String, amount: f64, category: Option<String>, memo: String, status: Option<TransactionStatus>, splits: Vec<Split>) -> Self {
+    pub fn from(date: Date, check_number: Option<u32>, vendor: String, address: String, amount: f64, category: Option<String>, memo: String, status: Option<TransactionStatus>, splits: Vec<Split>) -> Self {
         Transaction { 
             date, 
             check_number, 
@@ -48,7 +48,7 @@ impl Transaction {
      * Transactions can then be made like this:
      * 
      * let sam_hill = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -65,7 +65,7 @@ impl Transaction {
     pub fn to_string(&self, df: &DateFormat) -> String {
         if self.splits.is_empty() {
             format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^", 
-                self.date.format(df.chrono_str()),
+                self.date.strftime(df.chrono_str()).to_string(),
                 self.amount,
                 if let Some(status) = &self.status {
                     status.to_str()
@@ -88,7 +88,7 @@ impl Transaction {
             )
         } else {
             let mut initial_string = format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n", 
-                self.date.format("%m/%d/%Y"),
+                self.date.strftime("%m/%d/%Y"),
                 self.amount,
                 if let Some(status) = &self.status {
                     status.to_str()
@@ -249,13 +249,9 @@ impl PartialEq for Transaction {
     }
 }
 
-fn parse_date(s: &str, format: &DateFormat) -> Option<DateTime<Local>> {
-    if let Ok(date_input) = NaiveDate::parse_from_str(s, format.chrono_str()) {
-        if let Some(datetime) = date_input.and_hms_opt(0, 0, 0) {
-            Some(Local.from_local_datetime(&datetime).unwrap())
-        } else {
-            None
-        }
+fn parse_date(s: &str, format: &DateFormat) -> Option<Date> {
+    if let Ok(date_input) = Date::strptime(format.chrono_str(), s) {
+        Some(date_input)
    } else {
         None
    }
@@ -270,7 +266,7 @@ fn drop_first_character_from(s: &str) -> String {
 }
 
 pub struct TransactionBuilder {
-    pub date: Option<DateTime<Local>>,
+    pub date: Option<Date>,
     pub check_number: Option<u32>,
     pub vendor: Option<String>,
     pub address: Option<String>,
