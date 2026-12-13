@@ -10,6 +10,7 @@ repository = "https://github.com/bryceac/qif_rs"
 keywords = ["qif", "quicken", "files", "parsing", "reading"]
 
 [dependencies]
+jiff = "1.1.1"
 regex = "1.11.1"
 unicode-segmentation = "1.12.0"
 
