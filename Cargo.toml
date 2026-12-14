@@ -4,7 +4,6 @@ version = "0.1.1"
 edition = "2024"
 license = "MIT"
 description = "library that can read and write QIF (Quicken Interchange File)."
-homepage = "https://github.com/bryceac/qif_rs"
 readme = "README.md"
 repository = "https://github.com/bryceac/qif_rs"
 keywords = ["qif", "quicken", "files", "parsing", "reading"]
