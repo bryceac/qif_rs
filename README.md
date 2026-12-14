@@ -1,4 +1,4 @@
-=QIF=
+# QIF
 
 <dl>
 <dt style="font-weight:bold">Version</dt>
@@ -15,7 +15,7 @@ that can read and write QIF files</p>
 </dd>
 </dl>
 
-==Notes==
+## Notes
 
 This crate was created with the aim of bringing QIF support 
 to the <a href="https://github.com/bryceac/rcheckbook">CLI version</a>
@@ -24,14 +24,14 @@ of <a href="https://github.com/bryceac/BCheckbook">BCheckbook</a>.
 It has been tested on Rust 1.84.1 on macOS 15.3, 
 though it should work on other platforms just fine.
 
-===Version History===
+### Version History
 
 <dl>
 <dt style="font-weight:bold">0.1</dt>
 <dd>initial release.</dd>
 </dl>
 
-===Limits===
+### Limits
 
 Like the original library I wrote in Swift, 
 this was designed with only noninvestment 
@@ -50,7 +50,7 @@ This decision was made to keep things simplistic,
 since the Rust project I plan to use this with 
 only allows numerical input.
 
-===Questions===
+### Questions
 
 <ol>
 <li>
@@ -107,7 +107,7 @@ this library with the macOS GUI application.</p>
 </li>
 </ol>
 
-===Usage===
+### Usage
 
 To utilize this crate, add either of the following to Cargo.toml:
 
@@ -136,7 +136,7 @@ if let Some(bank) = qif.bank {
 This will attempt to read a file and 
 display details regarding bank transactions.
 
-====Writing to File====
+#### Writing to File
 
 To write QIF data to a file, you would do something like this:
 
@@ -163,7 +163,7 @@ qif.save("path/to/qif", &format).unwrap();
 
 This will take the bank transactions and save them to a QIF file.
 
-====Creating a Transaction====
+#### Creating a Transaction
 
 Transactions can be created like this:
 
@@ -193,7 +193,7 @@ but it provides a convenience factor in that it houses some default
 schemes for chrono formats. The example provided above 
 uses the MM/DD/YYYY format, and the status denotes it as reconciled.
 
-====Creating a Split====
+#### Creating a Split
 
 Splits can be created like this:
 
@@ -234,7 +234,7 @@ fn main() {
 }
 </pre>
 
-===Contributing===
+### Contributing
 
 If you think you can help out making this even better, 
 feel free to fork this project and make a pull request.
@@ -242,7 +242,7 @@ feel free to fork this project and make a pull request.
 Please keep in mind that I may refuse the request, 
 but if things work as they should, then I will likely accept it.
 
-===Support===
+### Support
 
 While I have been writing more Rust code than Swift these days, 
 I still do not think I can provide too much support, 
