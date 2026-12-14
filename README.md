@@ -2,7 +2,7 @@
 
 <dl>
 <dt style="font-weight:bold">Version</dt>
-<dd>0.1</dd>
+<dd>0.1.1</dd>
 <dt style="font-weight:bold">Author</dt>
 <dd>Bryce Campbell</dd>
 <dt style="font-weight:bold">License</dt>
@@ -21,7 +21,7 @@ This crate was created with the aim of bringing QIF support
 to the <a href="https://github.com/bryceac/rcheckbook">CLI version</a>
 of <a href="https://github.com/bryceac/BCheckbook">BCheckbook</a>.
 
-It has been tested on Rust 1.84.1 on macOS 15.3, 
+It has been tested on Rust 1.93 on Pop! OS 24.04, which is the equivalent of Ubuntu 24.04, 
 though it should work on other platforms just fine.
 
 ### Version History
@@ -29,6 +29,11 @@ though it should work on other platforms just fine.
 <dl>
 <dt style="font-weight:bold">0.1</dt>
 <dd>initial release.</dd>
+<dt style="font-weight:bold">0.1.1</dt>
+<dd>
+<p>migrate to jiff from chrono and switch edition to 2024.</p>
+<p>Released 12/13/2026</p>
+</dd>
 </dl>
 
 ### Limits
