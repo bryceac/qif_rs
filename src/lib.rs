@@ -23,7 +23,7 @@ pub use errors::TransactionBuildingError as TransactionBuildingError;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::prelude::*;
+    use jiff::ZonedDateTime;
     use pretty_assertions::assert_eq;
 
     #[test]
@@ -66,12 +66,12 @@ mod tests {
 
     #[test]
     fn create_transaction() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
 
         let format = DateFormat::MonthDayFullYear;
 
         let transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -86,12 +86,12 @@ mod tests {
 
     #[test]
     fn transaction_creation_fails_if_date_format_is_wrong() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
 
         let format = DateFormat::MonthDayFullYear;
 
         let transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -108,12 +108,12 @@ mod tests {
 
     #[test]
     fn transaction_creation_fails_if_amount_is_empty() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
 
         let format = DateFormat::MonthDayFullYear;
 
         let transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -129,12 +129,12 @@ mod tests {
 
     #[test]
     fn transaction_creation_fails_if_vendor_is_empty() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
 
         let format = DateFormat::MonthDayFullYear;
 
         let transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_address("Sam Hill Credit Union")
         .set_category("Opening Balance")
@@ -150,11 +150,11 @@ mod tests {
 
     #[test]
     fn transaction_string_outputs_in_qif_format() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let expected = format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^", 
-        today.format("%m/%d/%Y").to_string(),
+        today.strftime("%m/%d/%Y").to_string(),
         500.0,
         "*",
         1260,
@@ -164,7 +164,7 @@ mod tests {
         "Opening Balance");
 
         let transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -181,11 +181,11 @@ mod tests {
 
     #[test]
     fn parse_transaction_from_string() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         if let Ok(expected_transaction) = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -195,7 +195,7 @@ mod tests {
         .set_status("*")
         .build() {
             let text = format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^", 
-                today.format(format.chrono_str()).to_string(),
+                today.strftime(format.chrono_str()).to_string(),
                 500.0,
                 "*",
                 1260,
@@ -233,7 +233,7 @@ mod tests {
 
     #[test]
     fn parse_transaction_with_explicit_split() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let expected_split = Split::builder()
@@ -243,7 +243,7 @@ mod tests {
         .build().unwrap();
 
         let expected_transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -255,7 +255,7 @@ mod tests {
         .build().unwrap();
 
         let text = format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\nS{}\r\nE{}\r\n${}\r\n^",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -275,7 +275,7 @@ mod tests {
 
     #[test]
     fn parse_transaction_with_percentage_split() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let expected_split = Split::builder()
@@ -285,7 +285,7 @@ mod tests {
         .build().unwrap();
 
         let expected_transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -297,7 +297,7 @@ mod tests {
         .build().unwrap();
 
         let text = format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\nS{}\r\nE{}\r\n%{}\r\n^",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -317,11 +317,11 @@ mod tests {
 
     #[test]
     fn transaction_with_split_string_outputs_correctly() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let expected = format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\nS{}\r\nE{}\r\n${:.2}\r\n^",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -340,7 +340,7 @@ mod tests {
         .build().unwrap();
 
         let transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -356,7 +356,7 @@ mod tests {
 
     #[test]
     fn parse_transaction_with_multiple_splits() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let initial_expected_split = Split::builder()
@@ -372,7 +372,7 @@ mod tests {
         .build().unwrap();
 
         let expected_transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -385,7 +385,7 @@ mod tests {
         .build().unwrap();
 
         let text = format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\nS{}\r\nE{}\r\n${}\r\nS{}\r\nE{}\r\n${}\r\n^",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -408,11 +408,11 @@ mod tests {
 
     #[test]
     fn transaction_with_multiple_splits_writes_proper_string() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let expected = format!("D{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\nS{}\r\nE{}\r\n${:.2}\r\nS{}\r\nE{}\r\n${:.2}\r\n^",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -440,7 +440,7 @@ mod tests {
         .build().unwrap();
 
         let transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -457,12 +457,12 @@ mod tests {
 
     #[test]
     fn parse_section() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let text = format!("!Type:{}\r\nD{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^\r\n",
         "Bank",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -472,7 +472,7 @@ mod tests {
         "Opening Balance");
 
         let expected_transaction = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -494,12 +494,12 @@ mod tests {
 
     #[test]
     fn qif_section_output_strng_correctly() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let expected_text = format!("!Type:{}\r\nD{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^\r\n\r\n",
         "Bank",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -509,7 +509,7 @@ mod tests {
         "Opening Balance");
 
         if let Ok(transaction) = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -529,11 +529,11 @@ mod tests {
 
     #[test]
     fn parse_qif_with_one_section() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let sam_hill = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -544,7 +544,7 @@ mod tests {
         .build().unwrap();
 
         let fake_street = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_vendor("Fake Street Electronics")
         .set_category("Gifts")
         .set_amount(-200.0)
@@ -552,7 +552,7 @@ mod tests {
         .build().unwrap();
 
         let velociraptor_entertainment = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_vendor("Velociraptor Entertainent")
         .set_amount(50000.0)
         .set_memo("Pay Day")
@@ -567,7 +567,7 @@ mod tests {
 
         let text = format!("!Type:{}\r\nD{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^\r\n\r\nD{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^\r\n\r\nD{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^\r\n\r\n",
         "Bank",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -575,7 +575,7 @@ mod tests {
         "Open Account",
         "Sam Hill Credit Union",
         "Opening Balance",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         -200.0,
         "",
         0,
@@ -583,7 +583,7 @@ mod tests {
         "Headset",
         "Fake Street Electronics",
         "Gifts",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         50000.0,
         "",
         0,
@@ -603,11 +603,11 @@ mod tests {
 
     #[test]
     fn parse_qif_with_multiple_sections_() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let sam_hill = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -618,7 +618,7 @@ mod tests {
         .build().unwrap();
 
         let fake_street = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_vendor("Fake Street Electronics")
         .set_category("Gifts")
         .set_amount(-200.0)
@@ -626,7 +626,7 @@ mod tests {
         .build().unwrap();
 
         let velociraptor_entertainment = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_vendor("Velociraptor Entertainent")
         .set_amount(50000.0)
         .set_memo("Pay Day")
@@ -645,7 +645,7 @@ mod tests {
 
         let text = format!("!Type:{}\r\nD{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^\r\n\r\n!Type:{}\r\nD{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^\r\n\r\n!Type:{}\r\nD{}\r\nT{:.2}\r\nC{}\r\nN{}\r\nP{}\r\nM{}\r\nA{}\r\nL{}\r\n^\r\n\r\n",
         "Bank",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         500.0,
         "*",
         1260,
@@ -654,7 +654,7 @@ mod tests {
         "Sam Hill Credit Union",
         "Opening Balance",
         "CCard",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         -200.0,
         "",
         0,
@@ -663,7 +663,7 @@ mod tests {
         "Fake Street Electronics",
         "Gifts",
         "Bank",
-        today.format(format.chrono_str()).to_string(),
+        today.strftime(format.chrono_str()).to_string(),
         50000.0,
         "",
         0,
@@ -684,11 +684,11 @@ mod tests {
 
     #[test]
     fn write_file() {
-        let today = Local::now();
+        let today = ZonedDateTime::now().date();
         let format = DateFormat::MonthDayFullYear;
 
         let sam_hill = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_check_number(1260)
         .set_vendor("Sam Hill Credit Union")
         .set_address("Sam Hill Credit Union")
@@ -699,7 +699,7 @@ mod tests {
         .build().unwrap();
 
         let fake_street = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_vendor("Fake Street Electronics")
         .set_category("Gifts")
         .set_amount(-200.0)
@@ -707,7 +707,7 @@ mod tests {
         .build().unwrap();
 
         let velociraptor_entertainment = Transaction::builder()
-        .set_date(&today.format(format.chrono_str()).to_string(), &format)
+        .set_date(&today.strftime(format.chrono_str()).to_string(), &format)
         .set_vendor("Velociraptor Entertainent")
         .set_amount(50000.0)
         .set_memo("Pay Day")
